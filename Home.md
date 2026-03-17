@@ -5,5 +5,47 @@ Silloin, kun halutaan asentaa suuri määrä työasemia, asennus voidaan tehdä 
 
 # DHCP-palvelin
 
+DHCP-palvelin antaa työasemille niiden tarvitsemat IP-asetukset. PXE-käytössä on lisäksi määriteltävä, mistä osoitteesta asennusmedian sisältävät TFTP-palvelin löytyy sekä minkä niminen levykuvatiedosto on. Lisäksi voidaan määritellä asetustiedostoja, jotka neuvovat, miten käyttöjärjestelmä pitää asentaa. Asetukset määritellään DHCP-lisäasetuksissa (options). Yleisimmät Debian Linux lisäasetukset ilmenevät seuraavasta taulukosta:
+
+| Lisäasetus | Esimerkki |
+|---|---|
+| next-server | next-server 192.168.253.20
+| filename | filename "pxelinux.0"
+
+Lisäksi tarvitaan tarkemmat määritykst käynnistystiedoston lataamiseksi. Seuraavassa esimerkissä on asetustiedosto kokonaisuudessaan:
+
+```shell
+default-lease-time 600;
+max-lease-time 7200;
+
+allow booting;
+
+# in this example, we serve DHCP requests from 192.168.253.(128 to 250)
+# and we have a router at 192.168.253.2
+subnet 192.168.253.0 netmask 255.255.255.0 {
+  range 192.168.253.128 192.168.0.250;
+  option broadcast-address 192.168.0.255;
+  option routers 192.168.253.2;             # our router
+  option domain-name-servers 192.168.253.10; # DNS-server address
+  next-server 192.168.253.20;                # DHCP and TFTP server
+  filename "pxelinux.0"; # setting a default, might be wrong for "non defaults"
+}
+
+group {
+  next-server 192.168.253.20;                # DHCP and TFTP server
+  host tftpclient {
+    # attempt to provide better match for architecture and bootfile
+    if option architecture-type = 00:07 {
+      filename "debian-installer/amd64/bootnetx64.efi";
+    } else {
+      filename "pxelinux.0";
+    }
+  }
+}
+```
+
+
+
+
 
 
