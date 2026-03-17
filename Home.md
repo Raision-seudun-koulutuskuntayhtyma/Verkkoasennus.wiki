@@ -16,6 +16,7 @@ Yleisimmät Debian Linux lisäasetukset ilmenevät seuraavasta taulukosta:
 | next-server | next-server 192.168.253.20
 | filename | filename "pxelinux.0"
 
+[Debian org:n ohje](https://wiki.debian.org/PXEBootInstall#Installing_Debian_using_network_booting)
 Lisäksi tarvitaan tarkemmat määritykst käynnistystiedoston lataamiseksi. Seuraavassa esimerkissä on asetustiedosto `/etc/dhcp/dhcp.conf`: kokonaisuudessaan:
 
 ```shell
