@@ -12,7 +12,7 @@ DHCP-palvelin antaa työasemille niiden tarvitsemat IP-asetukset. PXE-käytöss�
 | next-server | next-server 192.168.253.20
 | filename | filename "pxelinux.0"
 
-Lisäksi tarvitaan tarkemmat määritykst käynnistystiedoston lataamiseksi. Seuraavassa esimerkissä on asetustiedosto kokonaisuudessaan:
+Lisäksi tarvitaan tarkemmat määritykst käynnistystiedoston lataamiseksi. Seuraavassa esimerkissä on asetustiedosto `/etc/dhcp/dhcp.conf`: kokonaisuudessaan:
 
 ```shell
 default-lease-time 600;
