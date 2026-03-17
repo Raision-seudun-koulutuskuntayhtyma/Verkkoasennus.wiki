@@ -3,6 +3,7 @@ Silloin, kun halutaan asentaa suuri määrä työasemia, asennus voidaan tehdä 
 
 ![PXE-asennuksen periaate](https://github.com/Raision-seudun-koulutuskuntayhtyma/Verkkoasennus/blob/main/PXEBoot.drawio.png)
 
+# DHCP-palvelin
 
 
 
