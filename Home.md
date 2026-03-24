@@ -3,20 +3,30 @@ Silloin, kun halutaan asentaa suuri määrä työasemia, asennus voidaan tehdä 
 
 ![PXE-asennuksen periaate](https://github.com/Raision-seudun-koulutuskuntayhtyma/Verkkoasennus/blob/main/PXEBoot.drawio.png)
 
+## Materiaalia
+
+Ohjeen taustamateriaaleina on käytetty mm. seuraavia lähteitä:
+* [Debian Wiki: PXEBootInstall](https://wiki.debian.org/PXEBootInstall)
+* [Debian Wiki: DebianInstaller/Preseed](https://wiki.debian.org/DebianInstaller/Preseed)
+* [Debian Trixie installation manual: 4.5. Preparing Files for TFTP Net Booting](https://www.debian.org/releases/trixie/amd64/ch04s05.en.html) ja siitä seuraavat sivut
+
 # DHCP-palvelin
 
 DHCP-palvelin antaa työasemille niiden tarvitsemat IP-asetukset. PXE-käytössä on lisäksi määriteltävä, mistä osoitteesta asennusmedian sisältävät TFTP-palvelin löytyy sekä minkä niminen levykuvatiedosto on. Lisäksi voidaan määritellä asetustiedostoja, jotka neuvovat, miten käyttöjärjestelmä pitää asentaa. Asetukset määritellään DHCP-lisäasetuksissa (options). 
 Linux- ja Windows-asetukset sisältävät samat asetukset, mutta tapa, jolla ne määritellään eroaa ulkoisesti ja nimityksiltää jonkin verran.
 
 ## DHCP-asetukset Linux-koneessa
-Yleisimmät Debian Linux lisäasetukset ilmenevät seuraavasta taulukosta:
+
+Asetetaan asennuskoneelle kiinteäksi IP-osoitteeksi edellä `192.168.253.19` ja asennetaan suositeltu DHCP-palvelin: `sudo apt install isc-dhcp-server`.
+
+DHCP-palvelimelle täytyy määrittää seuraavat asetukset lähetettäväksi asiakaskoneille.
 
 | Lisäasetus | Esimerkki |
 |---|---|
-| next-server | next-server 192.168.253.20
-| filename | filename "pxelinux.0"
+| next-server | next-server 192.168.253.19
+| filename | filename "debian-installer/amd64/bootnetx64.efi"
 
-[Debian org:n ohje](https://wiki.debian.org/PXEBootInstall#Installing_Debian_using_network_booting):n mukaisesti luodaan DHCP-palvelimelle sopiva konfiguraatio. Seuraavassa esimerkissä on asetustiedosto `/etc/dhcp/dhcp.conf`: kokonaisuudessaan:
+Debianin asennusohjeen mukaisesti luodaan DHCP-palvelimelle sopiva konfiguraatio. Seuraavassa esimerkissä on asetustiedosto `/etc/dhcp/dhcpd.conf` kokonaisuudessaan, tässä esimerkkinä vain kolmelle koneelle tarjoillaan netbootia.
 
 ```shell
 default-lease-time 600;
@@ -24,34 +34,40 @@ max-lease-time 7200;
 
 allow booting;
 
-# in this example, we serve DHCP requests from 192.168.253.(128 to 250)
-# and we have a router at 192.168.253.2
+# in this example, we serve DHCP requests from 192.168.253.(80 to 120)
+# and we have a router at 192.168.253.1
 subnet 192.168.253.0 netmask 255.255.255.0 {
-  range 192.168.253.128 192.168.0.250;
+  range 192.168.253.80 192.168.0.120;
   option broadcast-address 192.168.0.255;
-  option routers 192.168.253.2;             # our router
-  option domain-name-servers 192.168.253.10; # DNS-server address
-  next-server 192.168.253.20;                # DHCP and TFTP server
+  option routers 192.168.253.1;             # our router
+  option domain-name-servers 10.66.0.2;     # DNS server address
+  next-server 192.168.253.19;               # DHCP and TFTP server
   filename "pxelinux.0"; # setting a default, might be wrong for "non defaults"
 }
 
 group {
-  next-server 192.168.253.20;                # DHCP and TFTP server
-  host tftpclient {
-    # attempt to provide better match for architecture and bootfile
-    if option architecture-type = 00:07 {
+  next-server 192.168.253.19;                # our Server
+  # A253-05
+  host a253-05 {
+      hardware ethernet 84:A9:3E:8C:24:9B;
       filename "debian-installer/amd64/bootnetx64.efi";
-    } else {
-      filename "pxelinux.0";
-    }
+  }
+  # A253-12
+  host a253-12 {
+      hardware ethernet 84:A9:3E:8C:1C:7F;
+      filename "debian-installer/amd64/bootnetx64.efi";
+  }
+  # A253-19
+  host a253-19 {
+      hardware ethernet 84:A9:3E:8C:24:42;
+      filename "debian-installer/amd64/bootnetx64.efi";
   }
 }
 ```
 
-# TFTP-palvelin
-Linux-järjestelmissä TFTP-palvelin asennetaan määrittelemällä sille konfiguraatiotiedosto. Windows-järjestelmässä voidaan käyttää graafista käyttöliittymää tai Powershell-skriptejä.
-
 ## Linux-pohjainen TFTP-palvelin
+
+Asennetaan Debianin asennusohjeessa suositeltu paketti `tftpd-hpa` apt:ta käyttäen. Kyseisellä paketilla oletusjuurihakemisto tftp:n kautta tarjoiltaville tiedostoille on `/srv/tftp`.
 
 
 
