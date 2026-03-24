@@ -171,6 +171,8 @@ menuentry 'Install preseed' {
 }
 ```
 
+Käynnistä varmuuden vuoksi vielä dhcpd ja ftpd uudelleen, vaikka periaatteessa mitään sitä vaativaa ei olla tehty. Katso ohje ylempää.
+
 Kun käynnistät asennettavan tietokoneen, kannattaa ajaa ensin asennuskoneella seuraava komento, jotta voit seurata lokista, mitä tapahtuu:
 ```sh
 sudo journalctl --follow
