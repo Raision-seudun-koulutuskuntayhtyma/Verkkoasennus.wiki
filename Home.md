@@ -87,4 +87,93 @@ sudo systemctl restart isc-dhcpd-server
 
 Oletuksena ylläolevilla asetuksilla koneet käynnistyvät vain Debianin käynnistysvalikkoon, josta voi valita asennuksen. Massa-asennuksissa yleensä halutaan, ettei 1) asennusta tarvitse erikseen käynnistää ja 2) ettei jokaiseen asennusohjelman kysymykseen tarvitse erikseen vastata, mieluiten ei yhteenkään ellei ole erityistä tarvetta.
 
-Debian tarjoaa tätä varten `preseed.cfg`-tiedostoformaatin, jossa voi määritellä etukäteen vastauksia asennuksen tekemiin kysymyksiin.
+Debian tarjoaa tätä varten `preseed.cfg`-tiedostoformaatin, jossa voi määritellä etukäteen vastauksia asennuksen tekemiin kysymyksiin. [Debianin oma esimerkkitiedosto](https://www.debian.org/releases/trixie/example-preseed.txt) sisältää lähes kaikki mahdolliset vastaukset; seuraava tiedosto on puolestaan sovellettu [netboot-assistant-projektin lyhyemmästä tiedostosta](https://salsa.debian.org/installer-team/netboot-assistant/-/blob/95e8d0038c66bd92ec3837fed93bf86c03966c5a/examples/preseed.cfg).
+
+Tämä tiedosto tulee tftp-juureen, eli polkuun `/srv/tftp/preseed.cfg`.
+
+```sh
+## Preseeding only locale sets language, country and locale:
+d-i debian-installer/locale string fi_FI.UTF-8
+d-i keyboard-configuration/xkb-keymap select fi
+
+## Use hostname assigned by DHCP:
+d-i netcfg/get_hostname string unassigned-hostname
+d-i netcfg/get_domain string unassigned-domain
+
+## don't skip root account
+d-i passwd/root-login boolean true
+d-i passwd/root-password password Q2werty7
+d-i passwd/root-password-again password Q2werty7
+
+## If non-free firmware is needed for the network or other hardware, you can
+## configure the installer to always try to load it, without prompting. Or
+## change to false to disable asking.
+d-i hw-detect/load_firmware boolean true
+
+### Apt setup
+d-i apt-setup/non-free-firmware boolean true
+d-i apt-setup/non-free boolean true
+d-i apt-setup/contrib boolean true
+
+d-i mirror/country string manual
+d-i mirror/http/hostname string www.nic.funet.fi
+d-i mirror/http/directory string /debian
+d-i mirror/http/proxy string
+
+# Default user settings
+d-i passwd/user-fullname string Testi Käyttäjä
+d-i passwd/username string kayttaja
+d-i passwd/user-password password Q2werty7
+d-i passwd/user-password-again password Q2werty7
+
+### Do not ask about support for non-efi systems:
+d-i partman-efi/non_efi_system boolean true
+
+### Leave this empty to use the only available hard drive:
+d-i partman-auto/disk string
+#d-i partman-auto/disk string /dev/sda
+#d-i partman-auto/disk string /dev/vda
+
+### Regular partitions:
+d-i partman-auto/method string regular
+d-i partman-auto/choose_recipe select atomic
+## This makes partman automatically partition without confirmation:
+d-i partman-partitioning/confirm_write_new_label boolean true
+d-i partman/choose_partition select finish
+d-i partman/confirm boolean true
+d-i partman/confirm_nooverwrite boolean true
+
+### Package selection
+tasksel tasksel/first multiselect standard, ssh-server, gnome-desktop
+
+### Individual additional packages to install
+d-i pkgsel/include string firmware-linux git curl package-not-found
+
+### GRUB on default disk:
+d-i grub-installer/bootdev string default
+```
+
+## Käynnistyslataajan valikon kustomointi
+
+Vielä nytkään asennus ei käynnisty automaattisesti, eikä se vielä osaa hakea preseed-tiedostoa käyttöönsä. Tätä varten täytyy muokata käynnistyslataajan (`grub`) asetustiedostoa, joka löytyy polusta `/srv/tftp/debian-installer/amd64/grub/grub.cfg`. 
+
+Lisätään aivan tiedoston alkuun seuraava rivi, joka saa käynnistyslataajan siirtymään ensimmäiseen valintaan (oletuksena `Install`) ajan (tässä 30 sek) päättyessä:
+```
+set timeout=30
+```
+
+Etsitään alempaa rivi, joka alkaa `menuentry 'Install'` (tämänhetkinen oletus) ja lisätään ennen sitä seuraavanlainen menuentry:
+```
+menuentry 'Install preseed' {
+    set background_color=black
+    linux    /debian-installer/amd64/linux vga=788 auto=true priority=critical url=tftp://192.168.253.19/preseed.cfg --- quiet
+    initrd   /debian-installer/amd64/initrd.gz
+}
+```
+
+Kun käynnistät asennettavan tietokoneen, kannattaa ajaa ensin asennuskoneella seuraava komento, jotta voit seurata lokista, mitä tapahtuu:
+```sh
+sudo journalctl --follow
+```
+
+(Paina <kbd>Ctrl+C</kbd> sulkeaksesi)
