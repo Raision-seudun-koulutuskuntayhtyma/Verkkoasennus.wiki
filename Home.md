@@ -188,4 +188,6 @@ set menu_color_highlight=white/black
 
 ### Grub-konfiguraation testaaminen
 
-Koska grubin konfiguraation virheellisyys johtaa siihen, ettei koko kone välttämättä käynnisty, kannattaa tarkistaa jo etukäteen, että se on toimiva. Voidaan ladata apt:stä `grub-emu` ja komennolla `grub-emu /srv/tftp/debian-installer/amd64/grub/grub.cfg` simuloida/emuloida grubin toimintaa jo asennuskoneella. Jos valikko tulee näkyviin, kaikki lienee hyvin. Paina <kbd>C</kbd> ja kirjoita ilmestyvään kehotteeseen `exit` poistuaksesi `grub-emu`sta.
+Koska grubin konfiguraation virheellisyys johtaa siihen, ettei koko kone välttämättä käynnisty, kannattaa tarkistaa jo etukäteen, että se on toimiva. Voidaan ladata apt:stä `grub-emu` ja komennolla `grub-emu -d /srv/tftp/debian-installer/amd64/grub/` simuloida/emuloida grubin toimintaa jo asennuskoneella. Jos valikko tulee näkyviin, kaikki lienee hyvin. Paina <kbd>C</kbd> ja kirjoita ilmestyvään kehotteeseen `exit` poistuaksesi `grub-emu`sta. Esimerkkikonfiguraation mukainen grub näyttää seuraavalta:
+
+<img width="719" height="424" alt="kuva" src="https://github.com/user-attachments/assets/ce4c118d-5938-4b10-9d39-5282e4f5344e" />
