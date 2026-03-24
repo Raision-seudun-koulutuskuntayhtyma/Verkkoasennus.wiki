@@ -65,11 +65,26 @@ group {
 }
 ```
 
-## Linux-pohjainen TFTP-palvelin
+## Linux-pohjainen TFTP-palvelin ja netboot-image
 
 Asennetaan Debianin asennusohjeessa suositeltu paketti `tftpd-hpa` apt:ta käyttäen. Kyseisellä paketilla oletusjuurihakemisto tftp:n kautta tarjoiltaville tiedostoille on `/srv/tftp`.
 
+Siirrytään kyseiseen hakemistoon (`cd`) ja ladataan [asennusohjeen](https://www.debian.org/releases/forky/amd64/ch04s02.en.html) ohjeen mukaan netbootia varten tarvittavat tiedostot, puretaan ne tar-komennolla (x=extract, a=auto detect compression, f=file).
 
+```sh
+sudo wget https://www.nic.funet.fi/debian/dists/trixie/main/installer-amd64/current/images/netboot/netboot.tar.gz
+sudo tar xaf netboot.tar.gz
+rm netboot.tar.gz
+```
 
+dhcpd:n ja tftpd:n asetusten muuttamisen jälkeen täytyy käynnistää uudelleen molemmat daimonit:
+```sh
+sudo systemctl restart tftpd-hpa
+sudo systemctl restart isc-dhcpd-server
+```
 
+## Netboot-imagen kustomointi
 
+Oletuksena ylläolevilla asetuksilla koneet käynnistyvät vain Debianin käynnistysvalikkoon, josta voi valita asennuksen. Massa-asennuksissa yleensä halutaan, ettei 1) asennusta tarvitse erikseen käynnistää ja 2) ettei jokaiseen asennusohjelman kysymykseen tarvitse erikseen vastata, mieluiten ei yhteenkään ellei ole erityistä tarvetta.
+
+Debian tarjoaa tätä varten `preseed.cfg`-tiedostoformaatin, jossa voi määritellä etukäteen vastauksia asennuksen tekemiin kysymyksiin.
