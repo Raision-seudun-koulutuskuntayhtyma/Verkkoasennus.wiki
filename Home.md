@@ -153,7 +153,7 @@ d-i pkgsel/include string firmware-linux git curl package-not-found
 d-i grub-installer/bootdev string default
 ```
 
-## Käynnistyslataajan valikon kustomointi
+## Grub-käynnistyslataajan valikon kustomointi
 
 Vielä nytkään asennus ei käynnisty automaattisesti, eikä se vielä osaa hakea preseed-tiedostoa käyttöönsä. Tätä varten täytyy muokata käynnistyslataajan (`grub`) asetustiedostoa, joka löytyy polusta `/srv/tftp/debian-installer/amd64/grub/grub.cfg`. 
 
