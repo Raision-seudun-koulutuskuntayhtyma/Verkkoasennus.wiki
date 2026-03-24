@@ -17,7 +17,7 @@ Linux- ja Windows-asetukset sisältävät samat asetukset, mutta tapa, jolla ne 
 
 ## DHCP-asetukset Linux-koneessa
 
-Asetetaan asennuskoneelle kiinteäksi IP-osoitteeksi edellä `192.168.253.19` ja asennetaan suositeltu DHCP-palvelin: `sudo apt install isc-dhcp-server`.
+Asetetaan asennuskoneelle kiinteäksi IP-osoitteeksi `192.168.253.19` ja asennetaan suositeltu DHCP-palvelin: `sudo apt install isc-dhcp-server`.
 
 DHCP-palvelimelle täytyy määrittää seuraavat asetukset lähetettäväksi asiakaskoneille.
 
