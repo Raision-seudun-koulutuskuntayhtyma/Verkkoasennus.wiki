@@ -177,3 +177,15 @@ sudo journalctl --follow
 ```
 
 (Paina <kbd>Ctrl+C</kbd> sulkeaksesi)
+
+### Grubin ulkonäkö
+
+Jos grubista halutaan hieman paremmin näkyvä, esim. punataustainen, voidaan kommentoida `if background_image /isolinux/splash.png; then`-rivistä `fi`:hin saakka ja laittaa tilalle:
+```
+set menu_color_normal=white/red
+set menu_color_highlight=white/black
+``` 
+
+### Grub-konfiguraation testaaminen
+
+Koska grubin konfiguraation virheellisyys johtaa siihen, ettei koko kone välttämättä käynnisty, kannattaa tarkistaa jo etukäteen, että se on toimiva. Voidaan ladata apt:stä `grub-emu` ja komennolla `grub-emu /srv/tftp/debian-installer/amd64/grub/grub.cfg` simuloida/emuloida grubin toimintaa jo asennuskoneella. Jos valikko tulee näkyviin, kaikki lienee hyvin. Paina <kbd>C</kbd> ja kirjoita ilmestyvään kehotteeseen `exit` poistuaksesi `grub-emu`sta.
