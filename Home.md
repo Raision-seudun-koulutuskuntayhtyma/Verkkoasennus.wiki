@@ -104,7 +104,7 @@ Debian tarjoaa tätä varten `preseed.cfg`-tiedostoformaatin, jossa voi määrit
 
 Tämä tiedosto tulee tftp-juureen, eli polkuun `/srv/tftp/preseed.cfg`.
 
-```sh
+```ini
 ## Preseeding only locale sets language, country and locale:
 d-i debian-installer/locale string fi_FI.UTF-8
 d-i keyboard-configuration/xkb-keymap select fi
@@ -164,6 +164,21 @@ d-i pkgsel/include string firmware-linux git curl command-not-found
 
 ### GRUB on default disk:
 d-i grub-installer/bootdev string default
+```
+
+Tämä konfiguraatio poistaa kaikki muut kyselyt, paitsi aivan asennuksen lopussa tulevan "Haluatko käynnistää uudelleen?"-kysymyksen. Jos halutaan, että järjestelmä käynnistyy uudestaan kirjautumisruutuun ilman tuota kysymystä, lisätään vielä seuraava rivi (tämä on example-preseed.cfg:stä):
+
+```ini
+# Avoid that last message about the install being complete.
+d-i finish-install/reboot_in_progress note
+```
+
+Tai jos halutaan, että järjestelmä sammuttaa itsensä, lisätään vielä seuraava rivi (edellisen lisäksi):
+
+```ini
+# This is how to make the installer power off when finished, but not
+# reboot into the installed system.
+d-i debian-installer/exit/poweroff boolean true
 ```
 
 ## Grub-käynnistyslataajan valikon kustomointi
