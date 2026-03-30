@@ -195,7 +195,7 @@ sudo journalctl --follow
 
 ### Grubin ulkonäkö
 
-Jos grubista halutaan hieman paremmin näkyvä, esim. punataustainen, voidaan kommentoida `if background_image /isolinux/splash.png; then`-rivistä `fi`:hin saakka ja laittaa tilalle:
+Jos grubista halutaan hieman paremmin näkyvä, esim. punataustainen, voidaan kommentoida `if background_image /isolinux/splash.png; then`-rivistä `fi`:hin saakka ja laittaa kommentoitujen rivien jälkeen seuraavat rivit:
 ```
 set menu_color_normal=white/red
 set menu_color_highlight=white/black
