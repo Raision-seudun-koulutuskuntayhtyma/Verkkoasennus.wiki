@@ -10,6 +10,14 @@ Ohjeen taustamateriaaleina on käytetty mm. seuraavia lähteitä:
 * [Debian Wiki: DebianInstaller/Preseed](https://wiki.debian.org/DebianInstaller/Preseed)
 * [Debian Trixie installation manual: 4.5. Preparing Files for TFTP Net Booting](https://www.debian.org/releases/trixie/amd64/ch04s05.en.html) ja siitä seuraavat sivut
 
+> [!TIP]
+> Pikaohje käyttäjän sudo-ryhmään lisäämiseksi:
+> ```
+> $ su -
+> # usermod -a -G sudo käyttäjätunnus
+> # reboot
+> ```
+
 # DHCP-palvelin
 
 DHCP-palvelin antaa työasemille niiden tarvitsemat IP-asetukset. PXE-käytössä on lisäksi määriteltävä, mistä osoitteesta asennusmedian sisältävät TFTP-palvelin löytyy sekä minkä niminen levykuvatiedosto on. Lisäksi voidaan määritellä asetustiedostoja, jotka neuvovat, miten käyttöjärjestelmä pitää asentaa. Asetukset määritellään DHCP-lisäasetuksissa (options). 
