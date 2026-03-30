@@ -160,7 +160,7 @@ d-i partman/confirm_nooverwrite boolean true
 tasksel tasksel/first multiselect standard, ssh-server, gnome-desktop
 
 ### Individual additional packages to install
-d-i pkgsel/include string firmware-linux git curl package-not-found
+d-i pkgsel/include string firmware-linux git curl command-not-found
 
 ### GRUB on default disk:
 d-i grub-installer/bootdev string default
