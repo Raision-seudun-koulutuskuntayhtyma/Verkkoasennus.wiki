@@ -45,7 +45,7 @@ allow booting;
 # in this example, we serve DHCP requests from 192.168.253.(80 to 120)
 # and we have a router at 192.168.253.1
 subnet 192.168.253.0 netmask 255.255.255.0 {
-  range 192.168.253.80 192.168.0.120;
+  range 192.168.253.80 192.168.253.120;
   option broadcast-address 192.168.0.255;
   option routers 192.168.253.1;             # our router
   option domain-name-servers 10.66.0.2;     # DNS server address
@@ -72,6 +72,11 @@ group {
   }
 }
 ```
+
+Lisäksi pitää vielä konfiguroida verkkokortti, jota dhcp-palvelin kuuntelee. Muokkaa tiedostoon `/etc/default/isc-dhcp-server` riville `INTERFACESv4=""` lainausmerkkien sisään koneen verkkokortin nimi, esim. `ens0`. Voit katsoa koneen verkkokortin nimen komennolla `ip addr`.
+
+> [!TIP] 
+> Jos tässä kohdassa tulee jotain ongelmia, muista lokeja katsoessasi laittaa ennen `journalctl`-komentoa myös `sudo`, tai saatat saada tyhjän lokin.
 
 ## Linux-pohjainen TFTP-palvelin ja netboot-image
 
