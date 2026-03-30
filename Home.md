@@ -93,7 +93,7 @@ rm netboot.tar.gz
 dhcpd:n ja tftpd:n asetusten muuttamisen jälkeen täytyy käynnistää uudelleen molemmat daimonit:
 ```sh
 sudo systemctl restart tftpd-hpa
-sudo systemctl restart isc-dhcpd-server
+sudo systemctl restart isc-dhcp-server
 ```
 
 ## Netboot-imagen kustomointi
